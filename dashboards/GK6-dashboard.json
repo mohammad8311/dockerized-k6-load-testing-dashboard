@@ -1,0 +1,554 @@
+{
+  "id": null,
+  "uid": "gk6",
+  "title": "MediFort API Performance — k6 Load Test",
+  "description": "Comprehensive k6 load test report: Auth → CreateCharge → GenerateBill",
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 2,
+  "refresh": "5s",
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": { "refresh_intervals": ["5s","10s","30s","1m","5m"] },
+  "tags": ["k6","performance","medifort"],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Total Requests",
+      "type": "stat",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT count(\"value\") FROM \"http_reqs\" WHERE $timeFilter" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background", "graphMode": "area", "orientation": "auto",
+        "textMode": "auto", "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "fixed", "fixedColor": "blue" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Avg Request Rate",
+      "type": "stat",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT count(\"value\") FROM \"http_reqs\" WHERE $timeFilter GROUP BY time(1s) fill(0)" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["mean"], "fields": "", "values": false },
+        "colorMode": "background", "graphMode": "area", "orientation": "auto",
+        "textMode": "auto", "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "decimals": 1,
+          "color": { "mode": "fixed", "fixedColor": "green" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Error Rate",
+      "type": "stat",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT mean(\"value\") * 100 FROM \"http_req_failed\" WHERE $timeFilter" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background", "graphMode": "none", "orientation": "auto",
+        "textMode": "auto", "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green",  "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red",    "value": 5 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Peak VUs",
+      "type": "stat",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT max(\"value\") FROM \"vus\" WHERE $timeFilter" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["max"], "fields": "", "values": false },
+        "colorMode": "background", "graphMode": "area", "orientation": "auto",
+        "textMode": "auto", "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "fixed", "fixedColor": "purple" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "p95 Response Time",
+      "type": "stat",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_duration\" WHERE $timeFilter" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background", "graphMode": "area", "orientation": "auto",
+        "textMode": "auto", "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green",  "value": null },
+              { "color": "yellow", "value": 1000 },
+              { "color": "red",    "value": 5000 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "p99 Response Time",
+      "type": "stat",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT percentile(\"value\", 99) FROM \"http_req_duration\" WHERE $timeFilter" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background", "graphMode": "area", "orientation": "auto",
+        "textMode": "auto", "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green",  "value": null },
+              { "color": "yellow", "value": 2000 },
+              { "color": "red",    "value": 10000 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Virtual Users Over Time",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT mean(\"value\") FROM \"vus\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "alias": "Active VUs" },
+        { "refId": "B", "rawQuery": true,
+          "query": "SELECT max(\"value\") FROM \"vus_max\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "alias": "Max VUs" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 2, "fillOpacity": 15, "spanNulls": false }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Max VUs" },
+            "properties": [
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [8, 8] } },
+              { "id": "custom.fillOpacity", "value": 0 },
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "gray" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Active VUs" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "purple" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["max","mean","last"] }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Requests per Second (by API)",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT count(\"value\") FROM \"http_reqs\" WHERE $timeFilter AND \"name\"='Auth' GROUP BY time($__interval) fill(0)",
+          "alias": "Auth" },
+        { "refId": "B", "rawQuery": true,
+          "query": "SELECT count(\"value\") FROM \"http_reqs\" WHERE $timeFilter AND \"name\"='CreateCharge' GROUP BY time($__interval) fill(0)",
+          "alias": "CreateCharge" },
+        { "refId": "C", "rawQuery": true,
+          "query": "SELECT count(\"value\") FROM \"http_reqs\" WHERE $timeFilter AND \"name\"='GenerateBill' GROUP BY time($__interval) fill(0)",
+          "alias": "GenerateBill" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 2, "fillOpacity": 10 }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Auth" },         "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "CreateCharge" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
+          { "matcher": { "id": "byName", "options": "GenerateBill" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }] }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum","mean","max"] }
+      }
+    },
+    {
+      "id": 9,
+      "title": "p95 Response Time by API (ms)",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_duration\" WHERE $timeFilter AND \"name\"='Auth' GROUP BY time($__interval) fill(null)",
+          "alias": "Auth p95" },
+        { "refId": "B", "rawQuery": true,
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_duration\" WHERE $timeFilter AND \"name\"='CreateCharge' GROUP BY time($__interval) fill(null)",
+          "alias": "CreateCharge p95" },
+        { "refId": "C", "rawQuery": true,
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_duration\" WHERE $timeFilter AND \"name\"='GenerateBill' GROUP BY time($__interval) fill(null)",
+          "alias": "GenerateBill p95" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "lineWidth": 2, "fillOpacity": 10, "spanNulls": false }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Auth p95" },         "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "CreateCharge p95" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
+          { "matcher": { "id": "byName", "options": "GenerateBill p95" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean","max","last"] }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Average Response Time by API (ms)",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT mean(\"value\") FROM \"http_req_duration\" WHERE $timeFilter AND \"name\"='Auth' GROUP BY time($__interval) fill(null)",
+          "alias": "Auth avg" },
+        { "refId": "B", "rawQuery": true,
+          "query": "SELECT mean(\"value\") FROM \"http_req_duration\" WHERE $timeFilter AND \"name\"='CreateCharge' GROUP BY time($__interval) fill(null)",
+          "alias": "CreateCharge avg" },
+        { "refId": "C", "rawQuery": true,
+          "query": "SELECT mean(\"value\") FROM \"http_req_duration\" WHERE $timeFilter AND \"name\"='GenerateBill' GROUP BY time($__interval) fill(null)",
+          "alias": "GenerateBill avg" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "lineWidth": 2, "fillOpacity": 10, "spanNulls": false }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Auth avg" },         "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "CreateCharge avg" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
+          { "matcher": { "id": "byName", "options": "GenerateBill avg" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean","max","last"] }
+      }
+    },
+    {
+      "id": 11,
+      "title": "HTTP Error Rate by API (%)",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT mean(\"value\") * 100 FROM \"http_req_failed\" WHERE $timeFilter AND \"name\"='Auth' GROUP BY time($__interval) fill(0)",
+          "alias": "Auth" },
+        { "refId": "B", "rawQuery": true,
+          "query": "SELECT mean(\"value\") * 100 FROM \"http_req_failed\" WHERE $timeFilter AND \"name\"='CreateCharge' GROUP BY time($__interval) fill(0)",
+          "alias": "CreateCharge" },
+        { "refId": "C", "rawQuery": true,
+          "query": "SELECT mean(\"value\") * 100 FROM \"http_req_failed\" WHERE $timeFilter AND \"name\"='GenerateBill' GROUP BY time($__interval) fill(0)",
+          "alias": "GenerateBill" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": { "lineWidth": 2, "fillOpacity": 15 }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Auth" },         "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "CreateCharge" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
+          { "matcher": { "id": "byName", "options": "GenerateBill" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean","max","last"] }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Checks — Pass / Fail Count",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true,
+          "query": "SELECT sum(\"value\") FROM \"checks\" WHERE $timeFilter GROUP BY time($__interval) fill(0)",
+          "alias": "Passes" },
+        { "refId": "B", "rawQuery": true,
+          "query": "SELECT count(\"value\") FROM \"checks\" WHERE $timeFilter AND \"value\"=0 GROUP BY time($__interval) fill(0)",
+          "alias": "Fails" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 2, "fillOpacity": 10 }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Passes" }, "properties": [
+            { "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }
+          ]},
+          { "matcher": { "id": "byName", "options": "Fails" }, "properties": [
+            { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } },
+            { "id": "custom.fillOpacity", "value": 25 }
+          ]}
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum","max","last"] }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Latency Breakdown — Average (ms)",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 0, "y": 28, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true, "alias": "Blocked",
+          "query": "SELECT mean(\"value\") FROM \"http_req_blocked\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" },
+        { "refId": "B", "rawQuery": true, "alias": "Connecting",
+          "query": "SELECT mean(\"value\") FROM \"http_req_connecting\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" },
+        { "refId": "C", "rawQuery": true, "alias": "Sending",
+          "query": "SELECT mean(\"value\") FROM \"http_req_sending\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" },
+        { "refId": "D", "rawQuery": true, "alias": "Waiting (TTFB)",
+          "query": "SELECT mean(\"value\") FROM \"http_req_waiting\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" },
+        { "refId": "E", "rawQuery": true, "alias": "Receiving",
+          "query": "SELECT mean(\"value\") FROM \"http_req_receiving\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "custom": { "lineWidth": 1, "fillOpacity": 8 } }
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean","max"] }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Latency Breakdown — p95 (ms)",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 12, "y": 28, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true, "alias": "Blocked p95",
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_blocked\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" },
+        { "refId": "B", "rawQuery": true, "alias": "Connecting p95",
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_connecting\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" },
+        { "refId": "C", "rawQuery": true, "alias": "Sending p95",
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_sending\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" },
+        { "refId": "D", "rawQuery": true, "alias": "Waiting p95 (TTFB)",
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_waiting\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" },
+        { "refId": "E", "rawQuery": true, "alias": "Receiving p95",
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_receiving\" WHERE $timeFilter GROUP BY time($__interval) fill(null)" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "custom": { "lineWidth": 1, "fillOpacity": 8 } }
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean","max"] }
+      }
+    },
+    {
+      "id": 15,
+      "title": "Iterations — Completed vs Dropped",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 0, "y": 36, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true, "alias": "Completed",
+          "query": "SELECT count(\"value\") FROM \"iterations\" WHERE $timeFilter GROUP BY time($__interval) fill(0)" },
+        { "refId": "B", "rawQuery": true, "alias": "Dropped",
+          "query": "SELECT count(\"value\") FROM \"dropped_iterations\" WHERE $timeFilter GROUP BY time($__interval) fill(0)" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "lineWidth": 2, "fillOpacity": 10 } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Completed" }, "properties": [
+            { "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }
+          ]},
+          { "matcher": { "id": "byName", "options": "Dropped" }, "properties": [
+            { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } },
+            { "id": "custom.fillOpacity", "value": 25 }
+          ]}
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum","max"] }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Data Transfer — Sent & Received",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 12, "y": 36, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true, "alias": "Received",
+          "query": "SELECT sum(\"value\") FROM \"data_received\" WHERE $timeFilter GROUP BY time($__interval) fill(0)" },
+        { "refId": "B", "rawQuery": true, "alias": "Sent",
+          "query": "SELECT sum(\"value\") FROM \"data_sent\" WHERE $timeFilter GROUP BY time($__interval) fill(0)" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "decbytes", "custom": { "lineWidth": 2, "fillOpacity": 10 } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Received" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }] },
+          { "matcher": { "id": "byName", "options": "Sent" },     "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum","max"] }
+      }
+    },
+    {
+      "id": 17,
+      "title": "Check Results — Pass / Fail Detail",
+      "type": "table",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 0, "y": 44, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true, "resultFormat": "table",
+          "query": "SELECT sum(\"value\") AS \"Passes\" FROM \"checks\" WHERE $timeFilter GROUP BY \"check\"" },
+        { "refId": "B", "rawQuery": true, "resultFormat": "table",
+          "query": "SELECT count(\"value\") AS \"Fails\" FROM \"checks\" WHERE $timeFilter AND \"value\"=0 GROUP BY \"check\"" }
+      ],
+      "options": { "showHeader": true, "sortBy": [{ "displayName": "Fails", "desc": true }] },
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "left" } },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Fails" },
+            "properties": [
+              { "id": "custom.displayMode", "value": "color-background" },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Passes" },
+            "properties": [
+              { "id": "custom.displayMode", "value": "color-background" },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "green", "value": 1 }] } }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "title": "HTTP Requests Total by API",
+      "type": "bargauge",
+      "datasource": { "type": "influxdb", "uid": "k6influxdb" },
+      "gridPos": { "x": 12, "y": 44, "w": 12, "h": 8 },
+      "targets": [
+        { "refId": "A", "rawQuery": true, "alias": "Auth",
+          "query": "SELECT count(\"value\") FROM \"http_reqs\" WHERE $timeFilter AND \"name\"='Auth'" },
+        { "refId": "B", "rawQuery": true, "alias": "CreateCharge",
+          "query": "SELECT count(\"value\") FROM \"http_reqs\" WHERE $timeFilter AND \"name\"='CreateCharge'" },
+        { "refId": "C", "rawQuery": true, "alias": "GenerateBill",
+          "query": "SELECT count(\"value\") FROM \"http_reqs\" WHERE $timeFilter AND \"name\"='GenerateBill'" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "displayMode": "lcd",
+        "orientation": "horizontal",
+        "showUnfilled": true,
+        "minVizWidth": 0,
+        "minVizHeight": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "palette-classic" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        }
+      }
+    }
+  ]
+}
