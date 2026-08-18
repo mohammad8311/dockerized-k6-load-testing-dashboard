@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # docker-k6-grafana-influxdb
 Demonstrates how to run load tests with containerised instances of K6, Grafana and InfluxDB.
 
@@ -28,3 +29,7 @@ The script here is an example of a low Virtual User (VU) load test of the excell
 https://swapi.dev/
 
 If you're tinkering with the script, it is just a friendly open source API, be gentle!
+=======
+# dockerized-k6-load-testing-dashboard
+A Dockerized K6 performance testing framework with JavaScript test scripts, real-time dashboard visualization, and automated load testing support.
+>>>>>>> 2c17e08309829000932fea2f751b3d4a4d3a8609
